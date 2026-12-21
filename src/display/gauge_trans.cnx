@@ -68,7 +68,7 @@ scope GaugeTrans {
   }
 
   void update() {
-    u32 now <- global.millis();
+    wrap u32 now <- global.millis();
 
     // Flash timebase: ~500ms period at the 100ms timer (on for 3 ticks of 5).
     this.flash_ctr +<- 1;

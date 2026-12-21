@@ -26,11 +26,6 @@ static inline uint8_t cnx_clamp_add_u8(uint8_t a, uint32_t b) {
     return (uint8_t)(a + (uint8_t)b);
 }
 
-static inline uint32_t cnx_clamp_sub_u32(uint32_t a, uint64_t b) {
-    if (b > (uint64_t)a) return 0;
-    return (uint32_t)(a - (uint32_t)b);
-}
-
 /* Scope: GaugeTemp */
 static lv_obj_t* GaugeTemp__egt_title = nullptr;
 static lv_obj_t* GaugeTemp__egt_val = nullptr;
@@ -69,7 +64,7 @@ void GaugeTemp__update(void) {
     if (GaugeTemp__flash_ctr < 3) {
         flash_on = true;
     }
-    const uint32_t egt_age = cnx_clamp_sub_u32(now, SignalStore__current.egt_c.time);
+    const uint32_t egt_age = now - SignalStore__current.egt_c.time;
     uint32_t egt_color = 0xFFFFFFU;
     uint8_t egt_box = 0U;
     if (egt_age > SIGNAL_STALE_MS) {
@@ -93,7 +88,7 @@ void GaugeTemp__update(void) {
     lv_obj_set_style_text_color(GaugeTemp__egt_val, lv_color_hex(egt_color), LV_PART_MAIN);
     lv_obj_set_style_border_color(GaugeTemp__egt_val, lv_color_hex(egt_color), LV_PART_MAIN);
     lv_obj_set_style_border_opa(GaugeTemp__egt_val, egt_box, LV_PART_MAIN);
-    const uint32_t oil_age = cnx_clamp_sub_u32(now, SignalStore__current.oil_temp_c.time);
+    const uint32_t oil_age = now - SignalStore__current.oil_temp_c.time;
     uint32_t oil_color = 0xFFFFFFU;
     uint8_t oil_box = 0U;
     if (oil_age > SIGNAL_STALE_MS) {
@@ -117,28 +112,28 @@ void GaugeTemp__update(void) {
     lv_obj_set_style_text_color(GaugeTemp__oil_val, lv_color_hex(oil_color), LV_PART_MAIN);
     lv_obj_set_style_border_color(GaugeTemp__oil_val, lv_color_hex(oil_color), LV_PART_MAIN);
     lv_obj_set_style_border_opa(GaugeTemp__oil_val, oil_box, LV_PART_MAIN);
-    const uint32_t thr_age = cnx_clamp_sub_u32(now, SignalStore__current.throttle_pct.time);
+    const uint32_t thr_age = now - SignalStore__current.throttle_pct.time;
     if (thr_age > SIGNAL_STALE_MS) {
         lv_label_set_text(GaugeTemp__throttle_val, "--%");
     } else {
         const int32_t thr = ((SignalStore__current.throttle_pct.value) >= ((float)INT32_MAX) ? static_cast<int32_t>(INT32_MAX) : (SignalStore__current.throttle_pct.value) < ((float)INT32_MIN) ? static_cast<int32_t>(INT32_MIN) : static_cast<int32_t>((SignalStore__current.throttle_pct.value)));
         lv_label_set_text_fmt(GaugeTemp__throttle_val, "%d%%", thr);
     }
-    const uint32_t load_age = cnx_clamp_sub_u32(now, SignalStore__current.engine_load_pct.time);
+    const uint32_t load_age = now - SignalStore__current.engine_load_pct.time;
     if (load_age > SIGNAL_STALE_MS) {
         lv_label_set_text(GaugeTemp__load_val, "--%");
     } else {
         const int32_t load = ((SignalStore__current.engine_load_pct.value) >= ((float)INT32_MAX) ? static_cast<int32_t>(INT32_MAX) : (SignalStore__current.engine_load_pct.value) < ((float)INT32_MIN) ? static_cast<int32_t>(INT32_MIN) : static_cast<int32_t>((SignalStore__current.engine_load_pct.value)));
         lv_label_set_text_fmt(GaugeTemp__load_val, "%d%%", load);
     }
-    const uint32_t rpm_age = cnx_clamp_sub_u32(now, SignalStore__current.rpm.time);
+    const uint32_t rpm_age = now - SignalStore__current.rpm.time;
     if (rpm_age > SIGNAL_STALE_MS) {
         lv_label_set_text(GaugeTemp__rpm_val, "----");
     } else {
         const int32_t rpm = ((SignalStore__current.rpm.value) >= ((float)INT32_MAX) ? static_cast<int32_t>(INT32_MAX) : (SignalStore__current.rpm.value) < ((float)INT32_MIN) ? static_cast<int32_t>(INT32_MIN) : static_cast<int32_t>((SignalStore__current.rpm.value)));
         lv_label_set_text_fmt(GaugeTemp__rpm_val, "%d", rpm);
     }
-    const uint32_t odo_age = cnx_clamp_sub_u32(now, SignalStore__current.total_dist_km.time);
+    const uint32_t odo_age = now - SignalStore__current.total_dist_km.time;
     if (odo_age > SIGNAL_STALE_MS) {
         lv_label_set_text(GaugeTemp__odo_val, "----");
     } else {

@@ -29,11 +29,6 @@ static inline int32_t cnx_clamp_add_i32(int32_t a, int64_t b) {
     return (int32_t)result;
 }
 
-static inline uint32_t cnx_clamp_sub_u32(uint32_t a, uint64_t b) {
-    if (b > (uint64_t)a) return 0;
-    return (uint32_t)(a - (uint32_t)b);
-}
-
 /* Scope: LvglPort */
 static uint8_t LvglPort__buf1[46080] = {};
 static uint8_t LvglPort__buf2[46080] = {};
@@ -73,7 +68,7 @@ void LvglPort__init(void) {
 
 void LvglPort__loop(void) {
     const uint32_t now = millis();
-    const uint32_t elapsed = cnx_clamp_sub_u32(now, LvglPort__last_tick);
+    const uint32_t elapsed = now - LvglPort__last_tick;
     LvglPort__last_tick = now;
     lv_tick_inc(elapsed);
     static_cast<void>(lv_timer_handler());

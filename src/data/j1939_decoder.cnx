@@ -185,7 +185,7 @@ scope J1939Decoder {
     if (tow != SignalStore.current.tow_haul.state)       { changed <- true; }
     if (svc != SignalStore.current.trans_service.state)  { changed <- true; }
     if (warn != SignalStore.current.trans_warning.state) { changed <- true; }
-    u32 now <- global.millis();
+    wrap u32 now <- global.millis();
     SignalStore.current.tow_haul.state <- tow;
     SignalStore.current.tow_haul.time <- now;
     SignalStore.current.trans_service.state <- svc;

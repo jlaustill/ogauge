@@ -2,7 +2,7 @@
 // Written by J1939 decoder, read by display widgets
 struct Signal {
   f32 value;
-  u32 time;
+  wrap u32 time;
 }
 
 // ETC2 gear state — three raw bytes from PGN 61445 (SA 3 / TCM).
@@ -12,13 +12,13 @@ struct GearState {
   u8  lever;      // Requested Range char  [4]  (ASCII)
   u8  demanded;   // Selected Gear raw     [0]  (offset -125)
   u8  actual;     // Current Gear raw      [3]  (offset -125)
-  u32 time;
+  wrap u32 time;
 }
 
 // J1939 2-bit telltale state: 0=off 1=on 2=error 3=N/A
 struct Status {
   u8  state;
-  u32 time;
+  wrap u32 time;
 }
 
 // All known signal values in native J1939 units

@@ -12,7 +12,7 @@ scope CanBus {
   // NOTE: this is OGauge's only CAN transmission — a benign data request,
   // not a control action. Fired ~1Hz to solicit TRF1 (trans oil temp).
   u32 REQUEST_TEMP_ID <- 0x18EA03F9;
-  private mut u32 last_req_ms <- 0;
+  private mut wrap u32 last_req_ms <- 0;
 
   void init() {
     twai_general_config_t g_config <- {
@@ -77,7 +77,7 @@ scope CanBus {
   }
 
   void poll() {
-    u32 now <- global.millis();
+    wrap u32 now <- global.millis();
     u32 since_req <- now - this.last_req_ms;
     if (since_req >= 1000) {
       this.send_temp_request();

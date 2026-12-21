@@ -40,11 +40,6 @@ static inline int32_t cnx_clamp_sub_i32(int32_t a, int64_t b) {
     return (int32_t)result;
 }
 
-static inline uint32_t cnx_clamp_sub_u32(uint32_t a, uint64_t b) {
-    if (b > (uint64_t)a) return 0;
-    return (uint32_t)(a - (uint32_t)b);
-}
-
 /* Scope: GaugeTrans */
 static lv_obj_t* GaugeTrans__gear_val = nullptr;
 static lv_obj_t* GaugeTrans__temp_title = nullptr;
@@ -124,7 +119,7 @@ void GaugeTrans__update(void) {
         GaugeTrans__flash_on = true;
     }
     const bool blink = GaugeTrans__flash_on;
-    const uint32_t temp_age = cnx_clamp_sub_u32(now, SignalStore__current.trans_temp_c.time);
+    const uint32_t temp_age = now - SignalStore__current.trans_temp_c.time;
     uint32_t temp_color = 0xFFFFFFU;
     uint8_t temp_box = 0U;
     if (temp_age > SIGNAL_STALE_MS) {
@@ -148,14 +143,14 @@ void GaugeTrans__update(void) {
     lv_obj_set_style_text_color(GaugeTrans__temp_val, lv_color_hex(temp_color), LV_PART_MAIN);
     lv_obj_set_style_border_color(GaugeTrans__temp_val, lv_color_hex(temp_color), LV_PART_MAIN);
     lv_obj_set_style_border_opa(GaugeTrans__temp_val, temp_box, LV_PART_MAIN);
-    const uint32_t boost_age = cnx_clamp_sub_u32(now, SignalStore__current.boost_kpa.time);
+    const uint32_t boost_age = now - SignalStore__current.boost_kpa.time;
     if (boost_age > SIGNAL_STALE_MS) {
         lv_label_set_text(GaugeTrans__boost_val, "---- psi");
     } else {
         const int32_t psi = (((SignalStore__current.boost_kpa.value * 0.145038)) >= ((double)INT32_MAX) ? static_cast<int32_t>(INT32_MAX) : ((SignalStore__current.boost_kpa.value * 0.145038)) < ((double)INT32_MIN) ? static_cast<int32_t>(INT32_MIN) : static_cast<int32_t>(((SignalStore__current.boost_kpa.value * 0.145038))));
         lv_label_set_text_fmt(GaugeTrans__boost_val, "%d psi", psi);
     }
-    const uint32_t turbo_age = cnx_clamp_sub_u32(now, SignalStore__current.turbo_mcu_temp_c.time);
+    const uint32_t turbo_age = now - SignalStore__current.turbo_mcu_temp_c.time;
     if (turbo_age > SIGNAL_STALE_MS) {
         lv_label_set_text(GaugeTrans__turbo_val, "TURBO -- C");
     } else {
@@ -192,7 +187,7 @@ void GaugeTrans__update(void) {
         lv_obj_set_style_border_color(GaugeTrans__warn_chip, lv_color_hex(0x444444U), LV_PART_MAIN);
         lv_obj_set_style_border_opa(GaugeTrans__warn_chip, 60U, LV_PART_MAIN);
     }
-    const uint32_t age = cnx_clamp_sub_u32(now, SignalStore__current.gear.time);
+    const uint32_t age = now - SignalStore__current.gear.time;
     if (age > SIGNAL_STALE_MS) {
         lv_label_set_text(GaugeTrans__gear_val, "-  -  -");
     } else {

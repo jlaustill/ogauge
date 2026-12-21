@@ -30,7 +30,7 @@ scope GaugeTemp {
   }
 
   void update() {
-    u32 now <- global.millis();
+    wrap u32 now <- global.millis();
 
     // Flash timebase: ~500ms period (on 3 of 5 ticks) for blinking warnings.
     this.flash_ctr +<- 1;

@@ -15,19 +15,6 @@
 #include <stdint.h>
 #include <stdbool.h>
 
-// ADR-044: Overflow helper functions
-#include <limits.h>
-
-/* ADR-044 / Issue #94: the second parameter is the WIDER type, not the value type.
-   Narrowing it first would let an out-of-range operand truncate INTO range and defeat
-   the check: cnx_clamp_add_u8(0, 256) must saturate to 255, but (uint8_t)256 is 0, so a
-   uint8_t parameter would return 0 -- the opposite of saturation. */
-
-static inline uint32_t cnx_clamp_sub_u32(uint32_t a, uint64_t b) {
-    if (b > (uint64_t)a) return 0;
-    return (uint32_t)(a - (uint32_t)b);
-}
-
 /* Scope: CanBus */
 static const gpio_num_t CanBus__TX_PIN = GPIO_NUM_19;
 static const gpio_num_t CanBus__RX_PIN = GPIO_NUM_20;
@@ -71,7 +58,7 @@ static void CanBus__send_temp_request(void) {
 
 void CanBus__poll(void) {
     const uint32_t now = millis();
-    const uint32_t since_req = cnx_clamp_sub_u32(now, CanBus__last_req_ms);
+    const uint32_t since_req = now - CanBus__last_req_ms;
     if (since_req >= 1000) {
         CanBus__send_temp_request();
         CanBus__last_req_ms = now;
