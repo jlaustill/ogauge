@@ -1,3 +1,6 @@
+// ESP32-S3 (Xtensa LX7) shares the esp32 target's ILP32 Xtensa data model;
+// cnx's board catalog has no esp32-s3-devkitc-1 alias (ADR-049).
+#pragma target esp32
 #include <Arduino.h>
 #include <lvgl.h>
 #include "display/display_st7701.cnx"
@@ -7,7 +10,8 @@
 #include "display/gauge_trans.cnx"
 #include "data/can_bus.cnx"
 
-void setup() {
+// Arduino's setup()/loop() are in src/arduino_entry.cpp: the ESP32 core gives them C++ linkage.
+void app_setup() {
   Serial.begin(115200);
   Serial.println("OGauge: Signal Catalog");
 
@@ -39,7 +43,7 @@ void setup() {
   Serial.println("Ready!");
 }
 
-void loop() {
+void app_loop() {
   CanBus.poll();
   LvglPort.loop();
   delay(5);

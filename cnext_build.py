@@ -15,7 +15,7 @@ from pathlib import Path
 # ledc*, lvgl) by reading the project's compile_commands.json — the same build-
 # system-agnostic contract clangd reads — for the exact include paths, defines,
 # and target compiler this build uses. That is the single source of truth, which
-# is why cnext.config.json no longer mirrors framework include paths and this
+# is why cnx.config.json no longer mirrors framework include paths and this
 # script no longer scrapes CPPPATH / CPPDEFINES or sets CNEXT_CROSS_COMPILER.
 # ---------------------------------------------------------------------------
 
@@ -70,7 +70,7 @@ def transpile_cnext():
     print("Transpiling from main.cnx...")
     try:
         result = subprocess.run(
-            ["cnext", "src/main.cnx"],
+            ["cnx", "src/main.cnx"],
             check=True,
             capture_output=True,
             text=True,

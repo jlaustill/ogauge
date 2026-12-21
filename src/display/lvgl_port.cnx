@@ -5,27 +5,29 @@
 #include <esp_lcd_panel_ops.h>
 
 scope LvglPort {
-  const i32 LCD_WIDTH <- 480;
-  const i32 LCD_HEIGHT <- 480;
-  const u32 BUF_SIZE <- 46080;
+  i32 LCD_WIDTH <- 480;
+  i32 LCD_HEIGHT <- 480;
+  u32 BUF_SIZE <- 46080;
 
-  u8[46080] buf1;
-  u8[46080] buf2;
-  u32 last_tick;
-  esp_lcd_panel_handle_t panel;
+  mut u8[46080] buf1;
+  mut u8[46080] buf2;
+  mut wrap u32 last_tick <- 0;
+  mut esp_lcd_panel_handle_t panel;
 
-  private void disp_flush(lv_display_t disp, const lv_area_t area, u8 px_map) {
+  private void disp_flush(mut lv_display_t disp, lv_area_t area, mut u8 px_map) {
     i32 x2_end <- area.x2 + 1;
     i32 y2_end <- area.y2 + 1;
-    global.esp_lcd_panel_draw_bitmap(this.panel, area.x1, area.y1, x2_end, y2_end, px_map);
+    (void)global.esp_lcd_panel_draw_bitmap(this.panel, area.x1, area.y1, x2_end, y2_end, px_map);
     global.lv_display_flush_ready(disp);
   }
 
-  private void touch_read(lv_indev_t indev, lv_indev_data_t data) {
+  private void touch_read(mut lv_indev_t indev, mut lv_indev_data_t data) {
     bool touched <- global.Touch.read();
     if (touched = true) {
-      data.point.x <- global.Touch.get_x();
-      data.point.y <- global.Touch.get_y();
+      u16 touch_x <- global.Touch.get_x();
+      u16 touch_y <- global.Touch.get_y();
+      data.point.x <- touch_x[0, 16];
+      data.point.y <- touch_y[0, 16];
       data.state <- LV_INDEV_STATE_PRESSED;
     } else {
       data.state <- LV_INDEV_STATE_RELEASED;
@@ -35,11 +37,11 @@ scope LvglPort {
   void init() {
     this.panel <- global.Display.get_panel();
 
-    lv_display_t disp <- global.lv_display_create(this.LCD_WIDTH, this.LCD_HEIGHT);
+    mut lv_display_t disp <- global.lv_display_create(this.LCD_WIDTH, this.LCD_HEIGHT);
     global.lv_display_set_buffers(disp, this.buf1, this.buf2, this.BUF_SIZE, LV_DISPLAY_RENDER_MODE_PARTIAL);
     global.lv_display_set_flush_cb(disp, this.disp_flush);
 
-    lv_indev_t indev <- global.lv_indev_create();
+    mut lv_indev_t indev <- global.lv_indev_create();
     global.lv_indev_set_type(indev, LV_INDEV_TYPE_POINTER);
     global.lv_indev_set_read_cb(indev, this.touch_read);
 
@@ -47,10 +49,10 @@ scope LvglPort {
   }
 
   void loop() {
-    u32 now <- global.millis();
+    wrap u32 now <- global.millis();
     u32 elapsed <- now - this.last_tick;
     this.last_tick <- now;
     global.lv_tick_inc(elapsed);
-    global.lv_timer_handler();
+    (void)global.lv_timer_handler();
   }
 }
