@@ -4,15 +4,15 @@
 #include "j1939_decoder.cnx"
 
 scope CanBus {
-  const gpio_num_t TX_PIN <- GPIO_NUM_19;
-  const gpio_num_t RX_PIN <- GPIO_NUM_20;
+  gpio_num_t TX_PIN <- GPIO_NUM_19;
+  gpio_num_t RX_PIN <- GPIO_NUM_20;
 
   // J1939 Request (PGN 59904) addressed to the TCM (SA 3), our source 0xF9.
   // Data = requested PGN 65272 (0xFEF8) little-endian + 0xFF padding.
   // NOTE: this is OGauge's only CAN transmission — a benign data request,
   // not a control action. Fired ~1Hz to solicit TRF1 (trans oil temp).
-  const u32 REQUEST_TEMP_ID <- 0x18EA03F9;
-  private u32 last_req_ms <- 0;
+  u32 REQUEST_TEMP_ID <- 0x18EA03F9;
+  private mut u32 last_req_ms <- 0;
 
   void init() {
     twai_general_config_t g_config <- {
@@ -42,7 +42,7 @@ scope CanBus {
       single_filter: true
     };
 
-    esp_err_t err <- global.twai_driver_install(g_config, t_config, f_config);
+    mut esp_err_t err <- global.twai_driver_install(g_config, t_config, f_config);
     if (err != 0) {
       global.Serial.println("CAN: driver install FAILED");
       return;
@@ -58,7 +58,7 @@ scope CanBus {
   }
 
   private void send_temp_request() {
-    twai_message_t req;
+    mut twai_message_t req;
     req.flags <- 1;                 // extd: 29-bit extended frame
     req.identifier <- REQUEST_TEMP_ID;
     req.data_length_code <- 8;
@@ -84,10 +84,10 @@ scope CanBus {
       this.last_req_ms <- now;
     }
 
-    twai_message_t msg;
-    esp_err_t result <- global.twai_receive(msg, 0);
+    mut twai_message_t msg;
+    mut esp_err_t result <- global.twai_receive(msg, 0);
     while (result = ESP_OK) {
-      J1939Message j_msg;
+      mut J1939Message j_msg;
       J1939.init(j_msg);
       J1939.setCanId(j_msg, msg.identifier);
       J1939.setData(j_msg, msg.data);

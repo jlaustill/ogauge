@@ -1,32 +1,50 @@
 #include <Wire.h>
 
 scope I2C {
-  const i32 SDA_PIN <- 15;
-  const i32 SCL_PIN <- 7;
+  i32 SDA_PIN <- 15;
+  i32 SCL_PIN <- 7;
 
   void init() {
-    Wire.begin(this.SDA_PIN, this.SCL_PIN);
+    (void)Wire.begin(this.SDA_PIN, this.SCL_PIN);
+  }
+
+  // Next byte from the receive buffer. Wire.read() returns an int (-1 when
+  // empty); keep its low 8 bits, as the implicit conversion did (-1 -> 0xFF).
+  u8 read_next() {
+    i32 raw <- Wire.read();
+    return raw[0, 8];
+  }
+
+  // Point the device at `reg` (repeated start, bus kept) and read `count`
+  // bytes into the receive buffer; take them with read_next(). u8 parameters
+  // keep Wire's overloads unambiguous: cnx 0.5.0 inlines a scope constant as
+  // an unsigned int literal, which matches none of them exactly (smeltworks/cnx#2768).
+  void request(u8 addr, u8 reg, u8 count) {
+    Wire.beginTransmission(addr);
+    (void)Wire.write(reg);
+    (void)Wire.endTransmission(false);
+    (void)Wire.requestFrom(addr, count);
   }
 
   u8 read_byte(u8 addr, u8 reg) {
     Wire.beginTransmission(addr);
-    Wire.write(reg);
+    (void)Wire.write(reg);
     u8 err <- Wire.endTransmission(true);
     if (err != 0) {
-      global.printf("I2C read failed\r\n");
+      (void)global.printf("I2C read failed\r\n");
       return 0;
     }
-    Wire.requestFrom(addr, 1);
-    return Wire.read();
+    (void)Wire.requestFrom(addr, 1);
+    return this.read_next();
   }
 
   bool write_byte(u8 addr, u8 reg, u8 data) {
     Wire.beginTransmission(addr);
-    Wire.write(reg);
-    Wire.write(data);
+    (void)Wire.write(reg);
+    (void)Wire.write(data);
     u8 err <- Wire.endTransmission(true);
     if (err != 0) {
-      global.printf("I2C write failed\r\n");
+      (void)global.printf("I2C write failed\r\n");
       return false;
     }
     return true;

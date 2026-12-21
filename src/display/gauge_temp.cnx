@@ -3,27 +3,27 @@
 #include "../data/signal_data.cnx"
 
 scope GaugeTemp {
-  lv_obj_t egt_title;
-  lv_obj_t egt_val;
-  lv_obj_t oil_title;
-  lv_obj_t oil_val;
+  mut lv_obj_t egt_title;
+  mut lv_obj_t egt_val;
+  mut lv_obj_t oil_title;
+  mut lv_obj_t oil_val;
   lv_obj_t fuel_title;
   lv_obj_t fuel_val;
-  lv_obj_t throttle_title;
-  lv_obj_t throttle_val;
-  lv_obj_t load_title;
-  lv_obj_t load_val;
-  lv_obj_t rpm_title;
-  lv_obj_t rpm_val;
-  lv_obj_t odo_title;
-  lv_obj_t odo_val;
-  private u8 flash_ctr <- 0;     // 100ms ticks, drives the critical-state box blink
+  mut lv_obj_t throttle_title;
+  mut lv_obj_t throttle_val;
+  mut lv_obj_t load_title;
+  mut lv_obj_t load_val;
+  mut lv_obj_t rpm_title;
+  mut lv_obj_t rpm_val;
+  mut lv_obj_t odo_title;
+  mut lv_obj_t odo_val;
+  private mut u8 flash_ctr <- 0;     // 100ms ticks, drives the critical-state box blink
 
   // Maps a value to a warning level: 0 = normal, 1 = warning (>= warn_at),
   // 2 = critical (>= crit_at). Pure integer logic (no lv_obj_t param — those
   // hit C-Next handle codegen bugs); callers inline the styling per level.
   private u8 warn_level(i32 value, i32 warn_at, i32 crit_at) {
-    u8 level <- 0;
+    mut u8 level <- 0;
     if (value >= warn_at) { level <- 1; }
     if (value >= crit_at) { level <- 2; }
     return level;
@@ -35,17 +35,17 @@ scope GaugeTemp {
     // Flash timebase: ~500ms period (on 3 of 5 ticks) for blinking warnings.
     this.flash_ctr +<- 1;
     if (this.flash_ctr >= 5) { this.flash_ctr <- 0; }
-    bool flash_on <- false;
+    mut bool flash_on <- false;
     if (this.flash_ctr < 3) { flash_on <- true; }
 
     // EGT — warn orange >=675C, critical red w/ blinking box >=750C.
     u32 egt_age <- now - SignalStore.current.egt_c.time;
-    u32 egt_color <- 0xFFFFFF;
-    u8 egt_box <- 0;
+    mut u32 egt_color <- 0xFFFFFF;
+    mut u8 egt_box <- 0;
     if (egt_age > SIGNAL_STALE_MS) {
       global.lv_label_set_text(this.egt_val, "---- C");
     } else {
-      i32 egt <- SignalStore.current.egt_c.value;
+      i32 egt <- (i32)SignalStore.current.egt_c.value;
       global.lv_label_set_text_fmt(this.egt_val, "%d C", egt);
       u8 egt_level <- this.warn_level(egt, 675, 750);
       if (egt_level = 1) {
@@ -64,12 +64,12 @@ scope GaugeTemp {
 
     // OIL — warn orange >=120C, critical red w/ blinking box >=140C (Cummins 5.9 oil limits).
     u32 oil_age <- now - SignalStore.current.oil_temp_c.time;
-    u32 oil_color <- 0xFFFFFF;
-    u8 oil_box <- 0;
+    mut u32 oil_color <- 0xFFFFFF;
+    mut u8 oil_box <- 0;
     if (oil_age > SIGNAL_STALE_MS) {
       global.lv_label_set_text(this.oil_val, "---- C");
     } else {
-      i32 oil <- SignalStore.current.oil_temp_c.value;
+      i32 oil <- (i32)SignalStore.current.oil_temp_c.value;
       global.lv_label_set_text_fmt(this.oil_val, "%d C", oil);
       u8 oil_level <- this.warn_level(oil, 120, 140);
       if (oil_level = 1) {
@@ -102,7 +102,7 @@ scope GaugeTemp {
     if (thr_age > SIGNAL_STALE_MS) {
       global.lv_label_set_text(this.throttle_val, "--%");
     } else {
-      i32 thr <- SignalStore.current.throttle_pct.value;
+      i32 thr <- (i32)SignalStore.current.throttle_pct.value;
       global.lv_label_set_text_fmt(this.throttle_val, "%d%%", thr);
     }
 
@@ -111,7 +111,7 @@ scope GaugeTemp {
     if (load_age > SIGNAL_STALE_MS) {
       global.lv_label_set_text(this.load_val, "--%");
     } else {
-      i32 load <- SignalStore.current.engine_load_pct.value;
+      i32 load <- (i32)SignalStore.current.engine_load_pct.value;
       global.lv_label_set_text_fmt(this.load_val, "%d%%", load);
     }
 
@@ -119,7 +119,7 @@ scope GaugeTemp {
     if (rpm_age > SIGNAL_STALE_MS) {
       global.lv_label_set_text(this.rpm_val, "----");
     } else {
-      i32 rpm <- SignalStore.current.rpm.value;
+      i32 rpm <- (i32)SignalStore.current.rpm.value;
       global.lv_label_set_text_fmt(this.rpm_val, "%d", rpm);
     }
 
@@ -127,17 +127,17 @@ scope GaugeTemp {
     if (odo_age > SIGNAL_STALE_MS) {
       global.lv_label_set_text(this.odo_val, "----");
     } else {
-      i32 odo <- SignalStore.current.total_dist_km.value * 0.621371;
+      i32 odo <- (i32)(SignalStore.current.total_dist_km.value * 0.621371);
       global.lv_label_set_text_fmt(this.odo_val, "%d", odo);
     }
   }
 
-  private void on_update_timer(lv_timer_t t) {
+  private void on_update_timer(mut lv_timer_t t) {
     this.update();
   }
 
   void create() {
-    lv_obj_t scr <- global.lv_screen_active();
+    mut lv_obj_t scr <- global.lv_screen_active();
     global.lv_obj_set_style_bg_color(scr, global.lv_color_hex(0x1A1A2E), LV_PART_MAIN);
 
     // EGT — white, value hugs top edge, label below
@@ -245,6 +245,10 @@ scope GaugeTemp {
     global.lv_obj_set_style_text_font(this.odo_val, lv_font_montserrat_40, LV_PART_MAIN);
     global.lv_obj_set_style_text_color(this.odo_val, global.lv_color_hex(0xAAAAAA), LV_PART_MAIN);
 
-    global.lv_timer_create(this.on_update_timer, 100, 0);
+    // lv_timer_create_basic() is lv_timer_create(NULL, 500, NULL); setting the
+    // callback and period gives the same timer without cnx writing a null user_data.
+    mut lv_timer_t update_timer <- global.lv_timer_create_basic();
+    global.lv_timer_set_cb(update_timer, this.on_update_timer);
+    global.lv_timer_set_period(update_timer, 100);
   }
 }

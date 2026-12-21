@@ -1,19 +1,19 @@
 #include "i2c_driver.cnx"
 
 scope TCA9554 {
-  const u8 ADDRESS <- 0x20;
-  const u8 OUTPUT_REG <- 0x01;
-  const u8 CONFIG_REG <- 0x03;
+  u8 ADDRESS <- 0x20;
+  u8 OUTPUT_REG <- 0x01;
+  u8 CONFIG_REG <- 0x03;
 
   void init(u8 pin_modes) {
-    global.I2C.write_byte(this.ADDRESS, this.OUTPUT_REG, 0x00);
-    global.I2C.write_byte(this.ADDRESS, this.CONFIG_REG, pin_modes);
+    (void)global.I2C.write_byte(this.ADDRESS, this.OUTPUT_REG, 0x00);
+    (void)global.I2C.write_byte(this.ADDRESS, this.CONFIG_REG, pin_modes);
   }
 
   void set_pin(u8 pin, bool state) {
-    u8 current <- global.I2C.read_byte(this.ADDRESS, this.OUTPUT_REG);
+    mut u8 current <- global.I2C.read_byte(this.ADDRESS, this.OUTPUT_REG);
     current[pin - 1] <- state;
-    global.I2C.write_byte(this.ADDRESS, this.OUTPUT_REG, current);
+    (void)global.I2C.write_byte(this.ADDRESS, this.OUTPUT_REG, current);
   }
 
   bool read_pin(u8 pin) {

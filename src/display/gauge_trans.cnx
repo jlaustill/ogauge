@@ -3,35 +3,35 @@
 #include "../data/signal_data.cnx"
 
 scope GaugeTrans {
-  lv_obj_t gear_val;
-  lv_obj_t temp_title;
-  lv_obj_t temp_val;
-  lv_obj_t tow_chip;
-  lv_obj_t svc_chip;
-  lv_obj_t warn_chip;
-  lv_obj_t boost_title;
-  lv_obj_t boost_val;
-  lv_obj_t turbo_val;
-  private u8 flash_ctr <- 0;     // 100ms ticks, drives the error-state flash
-  private bool flash_on <- false;
+  mut lv_obj_t gear_val;
+  mut lv_obj_t temp_title;
+  mut lv_obj_t temp_val;
+  mut lv_obj_t tow_chip;
+  mut lv_obj_t svc_chip;
+  mut lv_obj_t warn_chip;
+  mut lv_obj_t boost_title;
+  mut lv_obj_t boost_val;
+  mut lv_obj_t turbo_val;
+  private mut u8 flash_ctr <- 0;     // 100ms ticks, drives the error-state flash
+  private mut bool flash_on <- false;
 
   // Convert a raw J1939 gear byte (offset -125) to a single display character.
   // Verified on the truck: 0x7C=-1 (reverse), 0x7D=0 (neutral), 0x7E=+1 (1st),
   // climbing 0x7F/0x80/0x81 = 2nd/3rd/4th. Park sends 0xFB (out of gear range)
   // which must read as no-gear '0' (P 0 0). 0xFF/0xFE = not available/error -> '-'.
   private u8 gear_char(u8 raw) {
-    u8 result <- '0';              // default: no gear / park / neutral
-    if (raw = 0xFF) { result <- '-'; }
-    if (raw = 0xFE) { result <- '-'; }
+    mut u8 result <- (u8)'0';              // default: no gear / park / neutral
+    if (raw = 0xFF) { result <- (u8)'-'; }
+    if (raw = 0xFE) { result <- (u8)'-'; }
     if (raw < 0xFE) {
-      i32 g <- raw[0, 8];
+      mut i32 g <- raw[0, 8];
       g <- g - 125;
       if (g >= 1 && g <= 9) {      // forward gear -> digit
         i32 cv <- 48 + g;
         result <- cv[0, 8];
       }
       if (g <= -1 && g >= -9) {    // reverse -> 'R'
-        result <- 'R';
+        result <- (u8)'R';
       }
       // g == 0 (neutral) or |g| > 9 (park 0xFB) fall through as '0'
     }
@@ -42,16 +42,16 @@ scope GaugeTrans {
   // detent as '6' (top range) -> show as 'D'; P/R/N and limited ranges 5..2
   // pass through; space/control -> '-'.
   private u8 lever_char(u8 raw) {
-    u8 result <- raw;
-    if (raw <= 0x20) { result <- '-'; }
-    if (raw = 0x36) { result <- 'D'; }
+    mut u8 result <- raw;
+    if (raw <= 0x20) { result <- (u8)'-'; }
+    if (raw = 0x36) { result <- (u8)'D'; }
     return result;
   }
 
   // 2-bit Status -> lit?  0 off / 3 N-A -> dim, 1 on -> lit, 2 error -> flashing.
   // Pure integer logic (no lv_obj_t param — C-Next marks handle params const).
   private bool chip_lit(u8 state) {
-    bool lit <- false;
+    mut bool lit <- false;
     if (state = 1) { lit <- true; }
     if (state = 2) { lit <- this.flash_on; }
     return lit;
@@ -61,7 +61,7 @@ scope GaugeTrans {
   // 2 = critical (>= crit_at). Mirrors GaugeTemp.warn_level — kept per-scope
   // since C-Next scopes don't share private helpers.
   private u8 warn_level(i32 value, i32 warn_at, i32 crit_at) {
-    u8 level <- 0;
+    mut u8 level <- 0;
     if (value >= warn_at) { level <- 1; }
     if (value >= crit_at) { level <- 2; }
     return level;
@@ -79,12 +79,12 @@ scope GaugeTrans {
     // TRANS oil temp — warn orange >=120C, critical red w/ blinking box >=135C (Allison limits).
     bool blink <- this.flash_on;
     u32 temp_age <- now - SignalStore.current.trans_temp_c.time;
-    u32 temp_color <- 0xFFFFFF;
-    u8 temp_box <- 0;
+    mut u32 temp_color <- 0xFFFFFF;
+    mut u8 temp_box <- 0;
     if (temp_age > SIGNAL_STALE_MS) {
       global.lv_label_set_text(this.temp_val, "---- C");
     } else {
-      i32 t <- SignalStore.current.trans_temp_c.value;
+      i32 t <- (i32)SignalStore.current.trans_temp_c.value;
       global.lv_label_set_text_fmt(this.temp_val, "%d C", t);
       u8 temp_level <- this.warn_level(t, 120, 135);
       if (temp_level = 1) {
@@ -106,7 +106,7 @@ scope GaugeTrans {
     if (boost_age > SIGNAL_STALE_MS) {
       global.lv_label_set_text(this.boost_val, "---- psi");
     } else {
-      i32 psi <- SignalStore.current.boost_kpa.value * 0.145038;
+      i32 psi <- (i32)(SignalStore.current.boost_kpa.value * 0.145038);
       global.lv_label_set_text_fmt(this.boost_val, "%d psi", psi);
     }
 
@@ -116,7 +116,7 @@ scope GaugeTrans {
     if (turbo_age > SIGNAL_STALE_MS) {
       global.lv_label_set_text(this.turbo_val, "TURBO -- C");
     } else {
-      i32 tt <- SignalStore.current.turbo_mcu_temp_c.value;
+      i32 tt <- (i32)SignalStore.current.turbo_mcu_temp_c.value;
       global.lv_label_set_text_fmt(this.turbo_val, "TURBO %d C", tt);
     }
 
@@ -166,12 +166,12 @@ scope GaugeTrans {
     }
   }
 
-  private void on_update_timer(lv_timer_t t) {
+  private void on_update_timer(mut lv_timer_t t) {
     this.update();
   }
 
   void create() {
-    lv_obj_t scr <- global.lv_screen_active();
+    mut lv_obj_t scr <- global.lv_screen_active();
 
     this.gear_val <- global.lv_label_create(scr);
     global.lv_label_set_text(this.gear_val, "-  -  -");
@@ -254,6 +254,10 @@ scope GaugeTrans {
     global.lv_obj_set_style_border_color(this.warn_chip, global.lv_color_hex(0x444444), LV_PART_MAIN);
     global.lv_obj_set_style_border_opa(this.warn_chip, 60, LV_PART_MAIN);
 
-    global.lv_timer_create(this.on_update_timer, 100, 0);
+    // lv_timer_create_basic() is lv_timer_create(NULL, 500, NULL); setting the
+    // callback and period gives the same timer without cnx writing a null user_data.
+    mut lv_timer_t update_timer <- global.lv_timer_create_basic();
+    global.lv_timer_set_cb(update_timer, this.on_update_timer);
+    global.lv_timer_set_period(update_timer, 100);
   }
 }

@@ -5,10 +5,10 @@
 // Format: ARGB8888, 180x20 pixels.
 
 scope NeedleImg {
-  public const i32 W <- 180;
-  public const i32 H <- 20;
-  public const i32 PIVOT_X <- 13;
-  public const i32 PIVOT_Y <- 9;
+  public i32 W <- 180;
+  public i32 H <- 20;
+  public i32 PIVOT_X <- 13;
+  public i32 PIVOT_Y <- 9;
 
   public u8[14400] map <- [
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,

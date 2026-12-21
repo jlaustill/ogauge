@@ -43,8 +43,28 @@ struct SignalData {
   Status trans_warning;
 }
 
-const u32 SIGNAL_STALE_MS <- 2000;
+u32 SIGNAL_STALE_MS <- 2000;
 
 scope SignalStore {
-  public SignalData current;
+  // Every signal starts at value 0, time 0: stale until its first frame
+  // arrives, so each readout shows ---- at boot (ADR-015: defined, not zero storage).
+  public mut SignalData current <- {
+    ambient_temp_c: { value: 0.0, time: 0 },
+    barometric_pressure_kpa: { value: 0.0, time: 0 },
+    relative_humidity_pct: { value: 0.0, time: 0 },
+    egt_c: { value: 0.0, time: 0 },
+    oil_temp_c: { value: 0.0, time: 0 },
+    fuel_pressure_kpa: { value: 0.0, time: 0 },
+    boost_kpa: { value: 0.0, time: 0 },
+    throttle_pct: { value: 0.0, time: 0 },
+    engine_load_pct: { value: 0.0, time: 0 },
+    turbo_mcu_temp_c: { value: 0.0, time: 0 },
+    rpm: { value: 0.0, time: 0 },
+    total_dist_km: { value: 0.0, time: 0 },
+    gear: { lever: 0, demanded: 0, actual: 0, time: 0 },
+    trans_temp_c: { value: 0.0, time: 0 },
+    tow_haul: { state: 0, time: 0 },
+    trans_service: { state: 0, time: 0 },
+    trans_warning: { state: 0, time: 0 }
+  };
 }
