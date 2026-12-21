@@ -17,7 +17,7 @@
 // ESP32-S3 (Xtensa LX7) shares the esp32 target's ILP32 Xtensa data model;
 // cnx's board catalog has no esp32-s3-devkitc-1 alias (ADR-049).
 
-// Arduino's setup()/loop() live in src/arduino_entry.cpp (TEMP, smeltworks/cnx#2767).
+// Arduino's setup()/loop() are in src/arduino_entry.cpp: the ESP32 core gives them C++ linkage.
 void app_setup(void) {
     Serial.begin(115200U);
     Serial.println("OGauge: Signal Catalog");

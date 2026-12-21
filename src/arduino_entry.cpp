@@ -1,8 +1,8 @@
-// TEMP workaround for smeltworks/cnx#2767: cnx 0.5.0 declares main.cnx's functions inside extern "C"
-// in include/main.hpp, which conflicts with Arduino.h's C++ declarations of
-// setup() and loop(). main.cnx names them app_setup/app_loop and these define
-// Arduino's entry points. Delete this file and rename them back once cnx keeps
-// C++ linkage for functions a framework header already declares.
+// ESP32 Arduino entry points. The ESP32 core declares setup()/loop() with C++
+// linkage (Arduino.h) and its main() calls the mangled names, but cnx gives its
+// functions C linkage by design (ADR-063; the Teensy core declares them
+// extern "C", so there cnx can define them directly). This bridges the two:
+// main.cnx defines app_setup/app_loop, and these are Arduino's setup/loop.
 #include <Arduino.h>
 #include "main.hpp"
 
